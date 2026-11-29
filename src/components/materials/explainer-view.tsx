@@ -16,7 +16,7 @@ export function ExplainerView({ content, editing, onChange, title }: { content: 
   const set = (path: (string | number)[], v: unknown) => onChange(setIn(content, path, v));
   return (
     <div>
-      <PaperHeader title={title} />
+      <PaperHeader title={title} blank={false} />
       <div className="mb-6 rounded-2xl bg-primary-soft px-4 py-3 text-lg font-bold">
         🤔 <Editable editing={editing} value={content.hook} onChange={(v) => set(["hook"], v)} />
       </div>

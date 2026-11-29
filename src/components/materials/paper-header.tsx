@@ -2,7 +2,7 @@
 import { useApp } from "@/components/app-context";
 import { Logo } from "@/components/shell/logo";
 
-export function PaperHeader({ title, subject, maxMarks, time, extra, setLabel }: { title: string; subject?: string; maxMarks?: number | null; time?: number | null; extra?: React.ReactNode; setLabel?: string }) {
+export function PaperHeader({ title, subject, maxMarks, time, extra, setLabel, blank = true }: { blank?: boolean; title: string; subject?: string; maxMarks?: number | null; time?: number | null; extra?: React.ReactNode; setLabel?: string }) {
   const { school, className } = useApp();
   return (
     <header className="mb-5 border-b-2 border-fg/80 pb-3">
@@ -21,7 +21,7 @@ export function PaperHeader({ title, subject, maxMarks, time, extra, setLabel }:
           <span>{maxMarks ? `Max. Marks: ${maxMarks}` : ""}</span>
         </div>
       )}
-      <div className="mt-2 grid grid-cols-3 gap-4 text-sm"><span>Name: ________________</span><span>Roll No.: ______</span><span>Section: ______</span></div>
+      {blank && <div className="mt-2 grid grid-cols-3 gap-4 text-sm"><span>Name: ________________</span><span>Roll No.: ______</span><span>Section: ______</span></div>}
       {extra}
     </header>
   );

@@ -178,6 +178,10 @@ body {
     background: #fff !important;
     color: #000 !important;
   }
+  .print-page, .print-page * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
   .print-page {
     box-shadow: none !important;
     border: none !important;

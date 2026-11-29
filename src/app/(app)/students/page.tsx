@@ -1,14 +1,21 @@
 import { Users } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
-import { EmptyState } from "@/components/ui/empty-state";
+import { requireContext } from "@/lib/data/context";
+import { getProgress, getAttendanceSummary } from "@/lib/data/progress";
+import { StudentsClient } from "./students-client";
 
 export const metadata = { title: "Students" };
 
-export default function Page() {
+export default async function Page() {
+  const ctx = await requireContext();
+  const threshold = ctx.school.settings.attention_threshold ?? 40;
+  const [{ students, analysis }, att] = await Promise.all([getProgress({ threshold }), getAttendanceSummary()]);
+  const avg = new Map(analysis.perStudent.map((s) => [s.id, s.avg]));
+  const rows = students.map((s) => ({ ...s, avg: avg.get(s.id) ?? null, attendance: att(s.id) }));
   return (
     <>
-      <PageHeader title="Students" subtitle="Class 6 students by section" icon={<Users className="h-6 w-6" />} />
-      <EmptyState icon={<Users className="h-9 w-9" />} title="Coming up next" hint="This section is being built." />
+      <PageHeader title="Students" subtitle={`${students.length} students in Class 6`} icon={<Users className="h-6 w-6" />} />
+      <StudentsClient rows={rows} threshold={threshold} />
     </>
   );
 }
