@@ -55,6 +55,8 @@ export function I18nProvider({ children, initial = "en" }: { children: React.Rea
   useEffect(() => {
     try {
       const saved = localStorage.getItem("emms-lang") as Lang | null;
+      // Read the saved choice after hydration so server and client HTML match.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved === "en" || saved === "hi") setLangState(saved);
     } catch {}
   }, []);

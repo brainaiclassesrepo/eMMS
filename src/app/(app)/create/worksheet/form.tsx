@@ -42,7 +42,7 @@ export function WorksheetForm({ chapters }: { chapters: PickerChapter[] }) {
   const count = active.reduce((s, r) => s + r.count, 0);
   const picked = chapters.filter((c) => sel.chapter_ids.includes(c.id));
   const setRow = (t: QuestionType, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.type === t ? { ...r, ...patch } : r)));
-  const previewNums = useMemo(() => { let n = 0; return active.map((r) => ({ ...r, from: (n += r.count) - r.count + 1 })); }, [active]);
+  const previewNums = useMemo(() => active.map((r, i) => ({ ...r, from: active.slice(0, i).reduce((s, x) => s + x.count, 0) + 1 })), [active]);
 
   return (
     <div className="grid gap-5 lg:grid-cols-5">

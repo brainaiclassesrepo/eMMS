@@ -39,7 +39,7 @@ export function QuestionPaper({ material, title, subject, content, editing, onCh
   const total = sections.reduce((s, sec) => s + sec.questions.reduce((a, q) => a + (Number(q.marks) || 0), 0), 0);
   const instructions = isExam ? content.blueprint?.instructions?.length ? content.blueprint.instructions : content.instructions : content.instructions;
   const time = isExam ? content.blueprint?.duration_min : content.time_minutes;
-  let n = 0;
+  const startNum = sections.map((_, si) => sections.slice(0, si).reduce((a, s) => a + s.questions.length, 0));
 
   return (
     <div className="text-[15px] leading-relaxed">
@@ -65,7 +65,7 @@ export function QuestionPaper({ material, title, subject, content, editing, onCh
           )}
           <ol className="space-y-3">
             {sec.questions.map((q, qi) => {
-              n += 1;
+              const n = startNum[si] + qi + 1;
               const showType = qi === 0 || sec.questions[qi - 1].type !== q.type;
               return (
                 <QuestionItem key={q.id ?? qi} q={q} num={n} showType={showType && !isExam} mode={mode} editing={editing}

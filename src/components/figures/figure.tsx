@@ -67,9 +67,9 @@ function Rect({ w, h, unit, labels, perimeter }: { w: number; h: number; unit: s
   );
 }
 
-function Grid({ rows, cols, shaded, unit }: { rows: number; cols: number; shaded?: number; unit?: string }) {
-  rows = Math.min(Math.max(1, rows), 20);
-  cols = Math.min(Math.max(1, cols), 20);
+function Grid({ rows: r0, cols: c0, shaded, unit }: { rows: number; cols: number; shaded?: number; unit?: string }) {
+  const rows = Math.min(Math.max(1, r0), 20);
+  const cols = Math.min(Math.max(1, c0), 20);
   const c = 24;
   const n = shaded ?? rows * cols;
   return (
@@ -129,8 +129,8 @@ function Circle({ r, unit }: { r: number; unit: string }) {
   );
 }
 
-function NumberLine({ start, end, marks, jumps }: { start: number; end: number; marks?: number[]; jumps?: { from: number; to: number }[] }) {
-  if (end <= start) end = start + 10;
+function NumberLine({ start, end: e0, marks, jumps }: { start: number; end: number; marks?: number[]; jumps?: { from: number; to: number }[] }) {
+  const end = e0 <= start ? start + 10 : e0;
   const n = Math.min(end - start, 30);
   const W = 520, x = (v: number) => 30 + ((v - start) / (end - start)) * (W - 60);
   return (
