@@ -1,7 +1,7 @@
 import { apiAuth, handle } from "@/lib/actions/api";
 import { processNcertChapter } from "@/lib/kb/process";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   return handle(async () => {

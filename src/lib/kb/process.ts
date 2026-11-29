@@ -65,7 +65,7 @@ export async function processNcertChapter(db: DB, chapterId: string) {
   try {
     await setChapter(db, chapterId, { status: "downloading", status_detail: null, source_url: url });
     await refreshBookStatus(db, book.id);
-    const bytes = await downloadBytes(url);
+    const bytes = await downloadBytes(url, 2, 60_000);
     const hash = sha256(bytes);
     const path = `${book.id}/${String(ch.number).padStart(2, "0")}.pdf`;
     const up = await db.storage.from("books").upload(path, bytes, { contentType: "application/pdf", upsert: true });

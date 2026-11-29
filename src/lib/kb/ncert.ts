@@ -76,11 +76,11 @@ export function chapterPdfUrl(code: string, n: number) {
   return `${NCERT_BASE}/textbook/pdf/${code}${String(n).padStart(2, "0")}.pdf`;
 }
 
-export async function fetchWithRetry(url: string, tries = 4): Promise<Response> {
+export async function fetchWithRetry(url: string, tries = 4, timeoutMs = 90_000): Promise<Response> {
   let last: unknown;
   for (let i = 0; i < tries; i++) {
     try {
-      const r = await secureFetch(url, { timeoutMs: 90_000 });
+      const r = await secureFetch(url, { timeoutMs });
       if (r.status >= 500) throw new Error(`HTTP ${r.status}`);
       return r as unknown as Response;
     } catch (e) {
@@ -92,11 +92,11 @@ export async function fetchWithRetry(url: string, tries = 4): Promise<Response> 
 }
 
 /** Downloads a full body with retries (NCERT sometimes drops long downloads). */
-export async function downloadBytes(url: string, tries = 4): Promise<Uint8Array> {
+export async function downloadBytes(url: string, tries = 4, timeoutMs = 90_000): Promise<Uint8Array> {
   let last: unknown;
   for (let i = 0; i < tries; i++) {
     try {
-      const r = await fetchWithRetry(url, 2);
+      const r = await fetchWithRetry(url, 2, timeoutMs);
       if (r.status === 404) throw Object.assign(new Error("Not found on NCERT"), { notFound: true });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return new Uint8Array(await r.arrayBuffer());
