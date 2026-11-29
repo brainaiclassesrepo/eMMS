@@ -26,6 +26,7 @@ export interface Book {
   kind: string; source_url: string | null; ncert_code: string | null; cover_url: string | null; edition: string | null;
   file_hash: string | null; storage_path: string | null; downloaded_at: string | null; status: string; progress: number;
   status_detail: string | null; chapter_count: number; created_at: string;
+  update_available?: boolean; linked_chapter_id?: string | null; medium?: string | null;
 }
 export interface Chapter {
   id: string; book_id: string; subject_id: string | null; number: number; title: string; page_start: number | null;
