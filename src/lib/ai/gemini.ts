@@ -95,11 +95,11 @@ export async function generateJSON<T extends z.ZodType>(opts: GenOpts<T>): Promi
   throw friendlyAiError(lastErr);
 }
 
-export async function generateText(prompt: string, system?: string) {
+export async function generateText(prompt: string, system?: string, opts: { raw?: boolean } = {}) {
   const res = await ai().models.generateContent({
     model: GEMINI_MODEL,
     contents: prompt,
-    config: { systemInstruction: [BASE_SYSTEM.replace("- Return only JSON that matches the schema.", ""), system].filter(Boolean).join("\n\n"), temperature: 0.7 },
+    config: { systemInstruction: [opts.raw ? null : BASE_SYSTEM.replace("- Return only JSON that matches the schema.", ""), system].filter(Boolean).join("\n\n"), temperature: 0.7 },
   });
   return { text: res.text ?? "", usage: { input: res.usageMetadata?.promptTokenCount ?? 0, output: res.usageMetadata?.candidatesTokenCount ?? 0 } };
 }

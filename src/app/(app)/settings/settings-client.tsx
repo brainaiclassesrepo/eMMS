@@ -160,7 +160,6 @@ function SchoolTab() {
   const [f, setF] = useState({
     name: school.name, board: school.board, academic_year: school.academic_year, website: school.website ?? "", logo_url: school.logo_url ?? "",
     ai_monthly_limit: school.settings.ai_monthly_limit ?? 300, attention_threshold: school.settings.attention_threshold ?? 40,
-    whatsapp_enabled: !!school.settings.whatsapp_enabled, whatsapp_phone_number_id: school.settings.whatsapp_phone_number_id ?? "",
   });
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
 
@@ -187,10 +186,7 @@ function SchoolTab() {
         </Field>
         <Field label="AI generations per month" hint="Each worksheet, exam or explainer counts as one."><Input type="number" min={0} value={f.ai_monthly_limit} onChange={(e) => set("ai_monthly_limit", +e.target.value)} /></Field>
         <Field label="'Needs attention' below (%)"><Input type="number" min={0} max={100} value={f.attention_threshold} onChange={(e) => set("attention_threshold", +e.target.value)} /></Field>
-        <div className="sm:col-span-2 rounded-2xl bg-bg-soft p-4">
-          <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={f.whatsapp_enabled} onChange={(e) => set("whatsapp_enabled", e.target.checked)} className="h-5 w-5 accent-[var(--primary)]" />Send directly to parents (WhatsApp Business Cloud API)</label>
-          {f.whatsapp_enabled && <Field label="Phone number ID" className="mt-3" hint="The access token is set in Messages → Direct sending."><Input value={f.whatsapp_phone_number_id} onChange={(e) => set("whatsapp_phone_number_id", e.target.value)} /></Field>}
-        </div>
+        <p className="sm:col-span-2 rounded-2xl bg-bg-soft p-4 text-sm text-muted">Direct WhatsApp sending to parents (optional) is set up in <a href="/messages?setup=1" className="font-semibold text-primary">Messages → Direct sending</a>.</p>
         <div className="sm:col-span-2"><Button loading={pending} onClick={() => exec(A.updateSchool(f), "School settings saved")}>Save</Button></div>
       </CardBody>
     </Card>

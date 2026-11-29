@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const PUBLIC_PATHS = ["/login", "/auth", "/manifest.webmanifest", "/sw.js", "/icons", "/offline"];
+// Webhook and cron check their own signatures/secrets.
+const PUBLIC_PATHS = ["/login", "/auth", "/manifest.webmanifest", "/sw.js", "/icons", "/offline", "/api/whatsapp/webhook", "/api/cron"];
 
 export async function proxy(request: NextRequest) {
   request.headers.set("x-pathname", request.nextUrl.pathname);

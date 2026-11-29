@@ -17,7 +17,7 @@ export interface School {
   logo_url: string | null;
   website: string | null;
   setup_complete: boolean;
-  settings: { ai_monthly_limit: number; attention_threshold: number; whatsapp_phone_number_id: string | null; whatsapp_enabled: boolean };
+  settings: { ai_monthly_limit: number; attention_threshold: number; whatsapp_phone_number_id: string | null; whatsapp_enabled: boolean; whatsapp_template?: string | null; whatsapp_template_lang?: string | null };
 }
 export interface Section { id: string; class_id: string; name: string }
 export interface Subject { id: string; class_id: string; name: string; name_hi: string | null; code: string; color: string; sort_order: number }

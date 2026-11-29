@@ -27,7 +27,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
           <p className="text-sm text-muted">Class 6{d.section.replace(/^6/, "")} · Roll {s.roll_no}{s.parent_name && ` · Parent: ${s.parent_name}`}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer"><Button variant="success"><MessageCircle className="h-4 w-4" />WhatsApp parent</Button></a>}
+          {wa && <Link href={`/messages?student=${s.id}`}><Button variant="success"><MessageCircle className="h-4 w-4" />Message parent</Button></Link>}
           {wa && <a href={`tel:+${wa}`}><Button variant="outline" size="icon" aria-label="Call parent"><Phone className="h-4 w-4" /></Button></a>}
           <Link href={`/students/${s.id}/report`}><Button variant="outline"><FileText className="h-4 w-4" />Report card</Button></Link>
         </div>

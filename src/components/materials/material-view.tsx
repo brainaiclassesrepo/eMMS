@@ -77,7 +77,8 @@ export function MaterialView({ material, versions, chapters, author, linkedAsses
   }
   async function png() {
     if (!paperRef.current) return null;
-    const dataUrl = await toPng(paperRef.current, { pixelRatio: 2, backgroundColor: "#ffffff", cacheBust: true });
+    const el = paperRef.current;
+    const dataUrl = await toPng(el, { pixelRatio: 2, backgroundColor: "#ffffff", cacheBust: true, width: el.offsetWidth, height: el.offsetHeight, style: { margin: "0", boxShadow: "none", borderRadius: "0" } });
     return dataUrl;
   }
   async function downloadPng() {

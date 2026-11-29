@@ -101,8 +101,6 @@ const schoolSchema = z.object({
   logo_url: z.string().max(500).optional().nullable(),
   ai_monthly_limit: z.number().int().min(0).max(100000),
   attention_threshold: z.number().min(0).max(100),
-  whatsapp_enabled: z.boolean(),
-  whatsapp_phone_number_id: z.string().max(40).optional().nullable(),
 });
 
 export async function updateSchool(input: z.infer<typeof schoolSchema>) {
@@ -114,8 +112,7 @@ export async function updateSchool(input: z.infer<typeof schoolSchema>) {
       .from("schools")
       .update({
         name: v.name, board: v.board, academic_year: v.academic_year, website: v.website || null, logo_url: v.logo_url || null,
-        settings: { ...(cur?.settings ?? {}), ai_monthly_limit: v.ai_monthly_limit, attention_threshold: v.attention_threshold,
-          whatsapp_enabled: v.whatsapp_enabled, whatsapp_phone_number_id: v.whatsapp_phone_number_id || null },
+        settings: { ...(cur?.settings ?? {}), ai_monthly_limit: v.ai_monthly_limit, attention_threshold: v.attention_threshold },
       })
       .eq("id", profile.school_id);
     if (error) throw new Error(error.message);
