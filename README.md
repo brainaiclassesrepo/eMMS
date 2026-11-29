@@ -1,5 +1,7 @@
 # EMMS – E Manav Mangal School
 
+Live app: <https://e-mms.vercel.app>
+
 A free, installable web app (PWA) for Class 6 teachers at Manav Mangal School.
 It covers the NCERT book library, AI worksheets, exams, cheat sheets and visual explainers,
 students, marks, attendance, report cards, WhatsApp messages to parents, and a weekly planner.
