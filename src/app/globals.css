@@ -1,26 +1,157 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #fffaf3;
+  --bg-soft: #fff3e3;
+  --card: #ffffff;
+  --card-2: #fffdf9;
+  --fg: #2b2118;
+  --muted: #7a6a5b;
+  --border: #f0e2cf;
+  --ring: #f59e0b;
+  --primary: #f97316;
+  --primary-fg: #ffffff;
+  --primary-soft: #ffedd5;
+  --accent: #6366f1;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+
+  /* Subject colour codes (CLAUDE.md §7) */
+  --maths: #2563eb;
+  --maths-soft: #dbeafe;
+  --science: #16a34a;
+  --science-soft: #dcfce7;
+  --english: #7c3aed;
+  --english-soft: #ede9fe;
+  --hindi: #ea580c;
+  --hindi-soft: #ffedd5;
+  --ss: #92400e;
+  --ss-soft: #fdecd3;
+  --sanskrit: #f59e0b;
+  --sanskrit-soft: #fef3c7;
+}
+
+.dark {
+  --bg: #15110d;
+  --bg-soft: #1e1812;
+  --card: #211a14;
+  --card-2: #261e17;
+  --fg: #f8efe4;
+  --muted: #b5a491;
+  --border: #3a2e23;
+  --ring: #fbbf24;
+  --primary: #fb923c;
+  --primary-fg: #1b130c;
+  --primary-soft: #3b2412;
+  --accent: #a5b4fc;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+
+  --maths: #60a5fa;
+  --maths-soft: #172554;
+  --science: #4ade80;
+  --science-soft: #14331f;
+  --english: #a78bfa;
+  --english-soft: #2e1f5c;
+  --hindi: #fb923c;
+  --hindi-soft: #43200d;
+  --ss: #d6a16a;
+  --ss-soft: #3a2612;
+  --sanskrit: #fbbf24;
+  --sanskrit-soft: #3d2c08;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-bg-soft: var(--bg-soft);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-maths: var(--maths);
+  --color-maths-soft: var(--maths-soft);
+  --color-science: var(--science);
+  --color-science-soft: var(--science-soft);
+  --color-english: var(--english);
+  --color-english-soft: var(--english-soft);
+  --color-hindi: var(--hindi);
+  --color-hindi-soft: var(--hindi-soft);
+  --color-ss: var(--ss);
+  --color-ss-soft: var(--ss-soft);
+  --color-sanskrit: var(--sanskrit);
+  --color-sanskrit-soft: var(--sanskrit-soft);
+  --font-sans: var(--font-nunito), var(--font-deva), system-ui, sans-serif;
+  --font-deva: var(--font-deva), var(--font-nunito), sans-serif;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 16px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.bg-warm-gradient {
+  background:
+    radial-gradient(1200px 500px at 0% -10%, color-mix(in oklab, var(--primary) 14%, transparent), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 60%),
+    var(--bg);
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+}
+
+/* Animated dotted path for perimeter figures */
+@keyframes dash-march {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+.animate-dash {
+  animation: dash-march 1.2s linear infinite;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .print-page {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
 }
