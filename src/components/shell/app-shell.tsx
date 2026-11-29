@@ -32,7 +32,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   return (
     <div className="bg-warm-gradient min-h-dvh">
       <Sidebar />
-      <div className={cn("transition-[padding] md:pl-64", assistantOpen && "xl:pr-[400px]")}>
+      <div className={cn("transition-[padding] md:pl-64 print:!p-0", assistantOpen && "xl:pr-[400px]")}>
         <Topbar onMenu={() => setMoreOpen(true)} />
         <AnimatePresence mode="wait">
           <motion.main key={path} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}
@@ -70,7 +70,7 @@ function Sidebar() {
   const { t } = useI18n();
   const { school, className, profile } = useApp();
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-card/80 backdrop-blur md:flex">
+    <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-card/80 backdrop-blur md:flex">
       <Link href="/" className="flex items-center gap-3 px-5 py-5">
         {school.logo_url ? <img src={school.logo_url} alt="" className="h-10 w-10 rounded-xl object-cover" /> : <Logo />}
         <div className="leading-tight">

@@ -34,6 +34,40 @@
   --sanskrit-soft: #fef3c7;
 }
 
+/* Printed paper always uses the light palette, even in dark mode. */
+.paper-light {
+  --bg: #fffaf3;
+  --bg-soft: #fff3e3;
+  --card: #ffffff;
+  --card-2: #fffdf9;
+  --fg: #2b2118;
+  --muted: #7a6a5b;
+  --border: #f0e2cf;
+  --ring: #f59e0b;
+  --primary: #f97316;
+  --primary-fg: #ffffff;
+  --primary-soft: #ffedd5;
+  --accent: #6366f1;
+  --success: #16a34a;
+  --warning: #d97706;
+  --danger: #dc2626;
+
+  /* Subject colour codes (CLAUDE.md §7) */
+  --maths: #2563eb;
+  --maths-soft: #dbeafe;
+  --science: #16a34a;
+  --science-soft: #dcfce7;
+  --english: #7c3aed;
+  --english-soft: #ede9fe;
+  --hindi: #ea580c;
+  --hindi-soft: #ffedd5;
+  --ss: #92400e;
+  --ss-soft: #fdecd3;
+  --sanskrit: #f59e0b;
+  --sanskrit-soft: #fef3c7;
+  color: var(--fg);
+}
+
 .dark {
   --bg: #15110d;
   --bg-soft: #1e1812;
