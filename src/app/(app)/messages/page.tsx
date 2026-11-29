@@ -2,7 +2,7 @@ import { MessageCircle } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-header";
 import { requireContext } from "@/lib/data/context";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { CLASS_ID, SCHOOL_ID } from "@/lib/config";
+import { CLASS_ID, SCHOOL_ID, siteUrl } from "@/lib/config";
 import { TEMPLATES, type TemplateKey } from "@/lib/messages/templates";
 import type { Student } from "@/lib/types";
 import { MessagesClient, type MsgRow } from "./messages-client";
@@ -30,7 +30,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
         students={(students ?? []) as Student[]} messages={(msgs ?? []) as MsgRow[]} cloudEnabled={cloudEnabled} isAdmin={isAdmin}
         initialTemplate={tpl} initialStudentIds={sp.student ? [sp.student] : []} showSetup={sp.setup === "1"}
         setup={{ enabled: !!s.whatsapp_enabled, phone_number_id: s.whatsapp_phone_number_id ?? "", template: s.whatsapp_template ?? "", template_lang: s.whatsapp_template_lang ?? "en", hasToken: !!sec?.whatsapp_token, hasAppSecret: !!sec?.whatsapp_app_secret, hasVerify: !!sec?.whatsapp_verify_token }}
-        siteUrl={process.env.NEXT_PUBLIC_SITE_URL ?? ""}
+        siteUrl={siteUrl()}
       />
     </>
   );

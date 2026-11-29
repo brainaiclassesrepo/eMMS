@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/server";
 import { requireAdmin, getUserAndProfile, run } from "@/lib/actions/guard";
-import { CLASS_ID } from "@/lib/config";
+import { CLASS_ID, siteUrl } from "@/lib/config";
 
 const inviteSchema = z.object({
   email: z.string().email(),
@@ -23,7 +23,7 @@ export async function inviteTeacher(input: z.infer<typeof inviteSchema>) {
     );
     if (error) throw new Error(error.message);
     // Send a friendly invite email. If the user already exists this fails harmlessly; they can just sign in.
-    const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+    const site = siteUrl();
     const admin = createAdminClient();
     const { error: mailErr } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: `${site}/auth/callback`, data: { full_name: v.full_name } });
     revalidatePath("/settings");
