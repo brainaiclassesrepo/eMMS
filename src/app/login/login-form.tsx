@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Mail, KeyRound, Sparkles } from "lucide-react";
+import { Mail, KeyRound, Sparkles, Lock } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
@@ -19,6 +19,9 @@ export function LoginForm({ error, next }: { error?: string; next?: string }) {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
+  const [mode, setMode] = useState<"password" | "code">("password");
+  const [password, setPassword] = useState("");
+  const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(friendly(error));
 
@@ -44,6 +47,26 @@ export function LoginForm({ error, next }: { error?: string; next?: string }) {
     window.location.href = next && next.startsWith("/") ? next : "/";
   }
 
+  const go = () => (window.location.href = next && next.startsWith("/") ? next : "/");
+
+  async function withPassword(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setMsg(null);
+    const mail = email.trim().toLowerCase();
+    if (creating) {
+      const { data, error } = await supabase.auth.signUp({ email: mail, password, options: { emailRedirectTo: redirectTo() } });
+      setBusy(false);
+      if (error) return setMsg(friendly(error.message));
+      if (data.session) return go();
+      return setMsg("Account created. Check your email once to confirm it, then sign in here with your password.");
+    }
+    const { error } = await supabase.auth.signInWithPassword({ email: mail, password });
+    setBusy(false);
+    if (error) return setMsg(/invalid login/i.test(error.message) ? "Wrong email or password. First time here? Tap \"Create a password\"." : friendly(error.message));
+    go();
+  }
+
   async function google() {
     setMsg(null);
     const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirectTo() } });
@@ -59,7 +82,32 @@ export function LoginForm({ error, next }: { error?: string; next?: string }) {
           <p className="text-muted">E Manav Mangal School · Class 6 teachers</p>
         </div>
         <div className="rounded-3xl border border-border bg-card p-6 shadow-xl shadow-primary/5">
-          {step === "email" ? (
+          <div className="mb-4 grid grid-cols-2 gap-1 rounded-2xl bg-bg-soft p-1 text-sm font-bold" role="tablist">
+            {(["password", "code"] as const).map((m) => (
+              <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setMsg(null); }}
+                className={mode === m ? "rounded-xl bg-card py-2 shadow-sm" : "rounded-xl py-2 text-muted"}>
+                {m === "password" ? "Password" : "Email code"}
+              </button>
+            ))}
+          </div>
+          {mode === "password" ? (
+            <form onSubmit={withPassword} className="space-y-4">
+              <div>
+                <Label htmlFor="pemail">School email</Label>
+                <Input id="pemail" type="email" required autoComplete="email" placeholder="you@school.in" value={email} onChange={(e) => setEmail(e.target.value)} />
+              </div>
+              <div>
+                <Label htmlFor="password">{creating ? "Choose a password (8+ characters)" : "Password"}</Label>
+                <Input id="password" type="password" required minLength={8} autoComplete={creating ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} />
+              </div>
+              <Button type="submit" className="w-full" size="lg" loading={busy}>
+                <Lock className="h-4 w-4" /> {creating ? "Create account" : "Sign in"}
+              </Button>
+              <button type="button" className="w-full text-sm font-semibold text-primary" onClick={() => { setCreating(!creating); setMsg(null); }}>
+                {creating ? "I already have a password" : "First time here? Create a password"}
+              </button>
+            </form>
+          ) : step === "email" ? (
             <form onSubmit={sendCode} className="space-y-4">
               <div>
                 <Label htmlFor="email">School email</Label>
