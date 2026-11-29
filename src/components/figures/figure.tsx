@@ -46,11 +46,16 @@ const T = ({ x, y, children, anchor = "middle", size = 13, bold }: { x: number; 
   <text x={x} y={y} textAnchor={anchor} fontSize={size} fontWeight={bold ? 700 : 500} fill={INK} dominantBaseline="middle">{children}</text>
 );
 
+/** Vertex names like A, B, P. The model sometimes puts measurements ("4 cm") here; those are drawn on sides already. */
+function vertexLabels(labels: string[] | undefined, n: number) {
+  return labels && labels.length === n && labels.every((l) => /^[A-Za-z\u0900-\u097F]{1,2}'?$/.test(l.trim())) ? labels : null;
+}
+
 function Rect({ w, h, unit, labels, perimeter }: { w: number; h: number; unit: string; labels?: string[]; perimeter?: boolean }) {
   const max = Math.max(w, h);
   const s = 200 / max;
   const W = w * s, H = h * s, ox = 40, oy = 30;
-  const L = labels?.length === 4 ? labels : null;
+  const L = vertexLabels(labels, 4);
   return (
     <svg viewBox={`0 0 ${W + 80} ${H + 70}`} role="img" aria-label={`Rectangle ${w} ${unit} by ${h} ${unit}`}>
       <rect x={ox} y={oy} width={W} height={H} fill={FILL} stroke={INK} strokeWidth={2} rx={2} />
@@ -99,7 +104,7 @@ function Tri({ a, b, c, base, height, unit, labels }: { a?: number; b?: number; 
   const P = (p: [number, number]) => [30 + (p[0] - minx) * s, 30 + (maxy - p[1]) * s] as const;
   const [pa, pb, pc] = [P(A), P(B), P(C)];
   const mid = (p: readonly number[], q: readonly number[]) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-  const L = labels ?? ["A", "B", "C"];
+  const L = vertexLabels(labels, 3) ?? ["A", "B", "C"];
   return (
     <svg viewBox={`0 0 ${(maxx - minx) * s + 60} ${maxy * s + 70}`} role="img" aria-label="Triangle">
       <polygon points={[pa, pb, pc].map((p) => p.join(",")).join(" ")} fill={FILL} stroke={INK} strokeWidth={2} />
@@ -152,7 +157,7 @@ function Angle({ deg, labels }: { deg: number; labels?: string[] }) {
   const r = 150, cx = 40, cy = 180, rad = (deg * Math.PI) / 180;
   const ex = cx + r * Math.cos(rad), ey = cy - r * Math.sin(rad);
   const ar = 40, axx = cx + ar * Math.cos(rad), ayy = cy - ar * Math.sin(rad);
-  const L = labels ?? ["O", "A", "B"];
+  const L = vertexLabels(labels, 3) ?? ["O", "A", "B"];
   return (
     <svg viewBox="0 0 230 210" role="img" aria-label={`Angle of ${deg} degrees`}>
       <line x1={cx} y1={cy} x2={cx + r} y2={cy} stroke={INK} strokeWidth={2.5} />

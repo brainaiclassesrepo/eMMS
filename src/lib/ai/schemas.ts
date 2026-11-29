@@ -25,7 +25,7 @@ export const FigureSchema = z.object({
   bars: z.array(z.object({ label: z.string(), value: z.number() })).optional(),
   numerator: z.number().int().optional(),
   denominator: z.number().int().optional(),
-  labels: z.array(z.string()).optional().describe("vertex or side labels, e.g. ['A','B','C','D']"),
+  labels: z.array(z.string()).optional().describe("vertex NAMES only (letters), e.g. ['A','B','C','D']. Never put lengths here; lengths come from the number fields"),
   svg: z.string().optional().describe("only for kind=svg: a simple, accurate, labelled SVG (viewBox, no scripts)"),
 });
 export type Figure = z.infer<typeof FigureSchema>;
@@ -65,7 +65,7 @@ export const QuestionSchema = z.object({
   topic: z.string().optional(),
   difficulty: z.enum(["easy", "medium", "hard"]).optional(),
   answer: z.string().describe("short final answer a teacher ticks against (for mcq: the correct option text)"),
-  explanation_steps: z.array(z.string()).describe("child-friendly numbered steps showing HOW to get the answer"),
+  explanation_steps: z.array(z.string()).describe("child-friendly steps showing HOW to get the answer, one step per item, without step numbers"),
   explanation_figure: FigureSchema.optional(),
   common_mistake: z.string().describe("the mistake students commonly make"),
   why_right: z.string().describe("one line: why this answer is right"),

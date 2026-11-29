@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Maximize, Minimize, X } from "lucide-react";
 import { Figure } from "@/components/figures/figure";
 import type { Explainer } from "@/lib/ai/schemas";
 import { ConceptMap } from "./concept-map";
+import { stripStepNumber } from "@/lib/text";
 
 type Slide = { steps: number; render: (step: number) => React.ReactNode };
 
@@ -47,7 +48,7 @@ function buildSlides(title: string, c: Explainer): Slide[] {
             <ol className="space-y-3 text-2xl md:text-3xl">
               {w.steps.map((x, j) => (
                 <li key={j} className={"flex gap-3 " + fade(j < st)}>
-                  <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-lg font-bold text-primary">{j + 1}</span><span>{x.text}</span>
+                  <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-lg font-bold text-primary">{j + 1}</span><span>{stripStepNumber(x.text)}</span>
                 </li>
               ))}
             </ol>

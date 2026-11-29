@@ -196,14 +196,16 @@ export async function generateExam(db: SupabaseClient, sel: Selection, bp: Bluep
   let usage = { input: 0, output: 0 };
   const makeSet = async (label: string, avoid: string[] = []) => {
     const sections = [];
+    const seen = [...avoid]; // earlier sections too, so the paper never asks the same thing twice
     for (const sec of bp.sections) {
       emit({ stage: `Set ${label}: writing Section ${sec.name}`, detail: sec.items.map((i) => `${i.count} × ${QUESTION_TYPE_LABEL[i.type]}`).join(", ") });
       const r = await generateQuestions(db, sel, sec.items.map((i) => ({ type: i.type, count: i.count, marks: i.marks_each })), () => {},
         `This is Section ${sec.name} of a CBSE-pattern ${bp.exam_type.replace("_", " ")} (${bp.total_marks} marks, ${bp.duration_min} minutes).` +
-        (avoid.length ? `\nDo NOT repeat any of these questions: ${avoid.slice(0, 60).join(" | ")}` : ""));
+        (seen.length ? `\nThese questions are already in the paper. Do NOT repeat them or ask the same problem with the same numbers or situation; cover different ideas and sub-topics: ${seen.slice(-60).join(" | ")}` : ""));
       usage = { input: usage.input + r.usage.input, output: usage.output + r.usage.output };
       r.questions.forEach((q, i) => { q.marks = expectedMarks(sec.items, i) ?? q.marks; });
       sections.push({ name: sec.name, title: sec.title ?? "", questions: r.questions });
+      seen.push(...r.questions.map((q) => q.question.slice(0, 160)));
     }
     return sections;
   };

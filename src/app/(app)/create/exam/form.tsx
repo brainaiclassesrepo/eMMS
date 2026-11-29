@@ -14,17 +14,21 @@ import { useGenerate } from "@/components/create/use-generate";
 import { QUESTION_TYPES, QUESTION_TYPE_LABEL, type QuestionType } from "@/lib/ai/schemas";
 import type { PickerChapter } from "@/lib/data/chapters";
 import { cn } from "@/lib/utils";
-import { PRESETS, EXAM_LABEL, bpMarks, type BP, type ExamType } from "./presets";
+import { PRESETS, EXAM_LABEL, bpMarks, blueprintFromItems, type BP, type ExamType } from "./presets";
 
 export function ExamForm({ chapters }: { chapters: PickerChapter[] }) {
   const params = useSearchParams();
   const [sel, setSel] = useState<Sel>(() => initialSel(new URLSearchParams(params.toString()), chapters));
   const initialType = (params.get("exam_type") as ExamType) in PRESETS ? (params.get("exam_type") as ExamType) : "class_test";
   const [bp, setBp] = useState<BP>(() => {
-    const p = structuredClone(PRESETS[initialType]);
+    const p = structuredClone(PRESETS[initialType]) as BP;
+    const items = params.get("items");
+    const out = items ? blueprintFromItems(p, items) : p;
     const total = Number(params.get("total"));
-    if (total > 0) p.total_marks = total;
-    return p;
+    if (total > 0) out.total_marks = total;
+    const time = Number(params.get("time"));
+    if (time > 0) out.duration_min = time;
+    return out;
   });
   const g = useGenerate();
   const marks = bpMarks(bp);

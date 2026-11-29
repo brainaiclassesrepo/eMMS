@@ -65,3 +65,19 @@ export const PRESETS: Record<ExamType, BP> = {
 };
 
 export const bpMarks = (bp: Pick<BP, "sections">) => bp.sections.reduce((s, sec) => s + sec.items.reduce((a, i) => a + i.count * i.marks_each, 0), 0);
+
+const OBJECTIVE: QuestionType[] = ["mcq", "fill_blank", "true_false", "match", "one_word", "assertion_reason"];
+const LONG: QuestionType[] = ["long", "word_problem", "case_based", "diagram"];
+
+/** Builds sections A/B/C from a flat "type:count:marks,…" list (used by the AI Assistant's links). */
+export function blueprintFromItems(base: BP, items: string): BP {
+  const parsed = items.split(",").map((p) => p.split(":")).map(([t, c, m]) => ({ type: t as QuestionType, count: Math.max(0, Math.min(30, Number(c) || 0)), marks_each: Number(m) || 1 }))
+    .filter((i) => i.count > 0 && /^[a-z_]+$/.test(i.type));
+  if (!parsed.length) return base;
+  const groups: BpSection[] = [
+    { name: "A", title: "Objective", items: parsed.filter((i) => OBJECTIVE.includes(i.type)) },
+    { name: "B", title: "Short answer", items: parsed.filter((i) => !OBJECTIVE.includes(i.type) && !LONG.includes(i.type)) },
+    { name: "C", title: "Long answer", items: parsed.filter((i) => LONG.includes(i.type)) },
+  ].filter((s) => s.items.length).map((s, i) => ({ ...s, name: "ABCDE"[i] }));
+  return { ...base, sections: groups };
+}

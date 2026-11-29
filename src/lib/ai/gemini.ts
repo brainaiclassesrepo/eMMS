@@ -1,7 +1,7 @@
 import "server-only";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { z } from "zod";
-import { GEMINI_MODEL, GEMINI_EMBED_MODEL, EMBED_DIMS } from "@/lib/config";
+import { GEMINI_MODEL, GEMINI_MODELS, GEMINI_EMBED_MODEL, EMBED_DIMS } from "@/lib/config";
 import { createClient } from "@/lib/supabase/server";
 
 let client: GoogleGenAI | null = null;
@@ -64,10 +64,12 @@ export async function generateJSON<T extends z.ZodType>(opts: GenOpts<T>): Promi
   delete jsonSchema.$schema;
 
   let lastErr: unknown;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const model = pickModel(attempt, lastErr);
+    const t0 = Date.now();
     try {
       const res = await ai().models.generateContent({
-        model: GEMINI_MODEL,
+        model,
         contents: [{ role: "user", parts }],
         config: {
           systemInstruction: [BASE_SYSTEM, opts.system].filter(Boolean).join("\n\n"),
@@ -75,9 +77,11 @@ export async function generateJSON<T extends z.ZodType>(opts: GenOpts<T>): Promi
           responseJsonSchema: jsonSchema,
           temperature: opts.temperature ?? 0.6,
           maxOutputTokens: 32768,
+          thinkingConfig: thinking(),
         },
       });
       const text = res.text ?? "";
+      console.info(`[ai] ${model} ok in ${Date.now() - t0}ms, in=${res.usageMetadata?.promptTokenCount} out=${res.usageMetadata?.candidatesTokenCount} think=${res.usageMetadata?.thoughtsTokenCount ?? 0}`);
       const parsed = opts.schema.safeParse(JSON.parse(text));
       if (!parsed.success) throw new Error("AI returned an unexpected shape: " + parsed.error.issues.slice(0, 3).map((i) => i.path.join(".") + " " + i.message).join("; "));
       return {
@@ -87,17 +91,40 @@ export async function generateJSON<T extends z.ZodType>(opts: GenOpts<T>): Promi
     } catch (e) {
       lastErr = e;
       const msg = String((e as Error)?.message ?? e);
+      console.warn(`[ai] ${model} failed in ${Date.now() - t0}ms: ${msg.slice(0, 160)}`);
       if (/API key|PERMISSION_DENIED|limit \(/i.test(msg)) break;
-      const wait = /429|RESOURCE_EXHAUSTED|503|UNAVAILABLE|overloaded/i.test(msg) ? 4000 * (attempt + 1) : 800;
+      const wait = /NOT_FOUND|no longer available|503|UNAVAILABLE|high demand|overloaded/i.test(msg) ? 1500 : /429|RESOURCE_EXHAUSTED/i.test(msg) ? 4000 * (attempt + 1) : 800;
       await new Promise((r) => setTimeout(r, wait));
     }
   }
   throw friendlyAiError(lastErr);
 }
 
+/** Gemini 3 thinks a lot by default, which can pass Vercel's 5-minute limit. Answers are checked by our verifier anyway. */
+function thinking() {
+  const lvl = (process.env.GEMINI_THINKING ?? "LOW").toUpperCase() as keyof typeof ThinkingLevel;
+  return { thinkingLevel: ThinkingLevel[lvl] ?? ThinkingLevel.LOW };
+}
+
+/** Busy or retired model → move to the next one in GEMINI_MODELS; otherwise retry the same one. */
+let modelIdx = 0;
+function pickModel(attempt: number, lastErr: unknown) {
+  if (attempt > 0 && /NOT_FOUND|no longer available|503|UNAVAILABLE|high demand|overloaded/i.test(String((lastErr as Error)?.message ?? lastErr))) modelIdx = (modelIdx + 1) % GEMINI_MODELS.length;
+  return GEMINI_MODELS[modelIdx];
+}
+
 export async function generateText(prompt: string, system?: string, opts: { raw?: boolean } = {}) {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try { return await generateTextOnce(prompt, system, opts, pickModel(attempt, lastErr)); }
+    catch (e) { lastErr = e; if (!/NOT_FOUND|no longer available|503|UNAVAILABLE|high demand|overloaded|429/i.test(String((e as Error)?.message))) break; await new Promise((r) => setTimeout(r, 1500)); }
+  }
+  throw friendlyAiError(lastErr);
+}
+
+async function generateTextOnce(prompt: string, system: string | undefined, opts: { raw?: boolean }, model: string) {
   const res = await ai().models.generateContent({
-    model: GEMINI_MODEL,
+    model,
     contents: prompt,
     config: { systemInstruction: [opts.raw ? null : BASE_SYSTEM.replace("- Return only JSON that matches the schema.", ""), system].filter(Boolean).join("\n\n"), temperature: 0.7 },
   });
@@ -108,7 +135,8 @@ export function friendlyAiError(e: unknown) {
   const msg = String((e as Error)?.message ?? e);
   if (/429|RESOURCE_EXHAUSTED/i.test(msg)) return new Error("The free Gemini quota is busy right now. Please wait a minute and try again.");
   if (/API key not valid|API_KEY_INVALID/i.test(msg)) return new Error("The Gemini API key is not valid. Please check GEMINI_API_KEY.");
-  if (/503|UNAVAILABLE|overloaded/i.test(msg)) return new Error("Gemini is overloaded right now. Please try again in a minute.");
+  if (/503|UNAVAILABLE|overloaded|high demand/i.test(msg)) return new Error("Gemini is very busy right now. Please try again in a minute.");
+  if (/NOT_FOUND|no longer available/i.test(msg)) return new Error("The Gemini model is not available. Set GEMINI_MODEL to a current model name.");
   return e instanceof Error ? e : new Error(msg);
 }
 

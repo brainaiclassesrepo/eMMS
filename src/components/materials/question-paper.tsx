@@ -8,6 +8,7 @@ import type { Material } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Editable, setIn } from "./editable";
 import { PaperHeader } from "./paper-header";
+import { stripStepNumber } from "@/lib/text";
 
 export type PrintMode = "paper" | "key" | "student";
 type ExamSection = { name: string; title?: string; questions: Question[] };
@@ -204,7 +205,7 @@ function AnswerBlock({ q, editing, set }: { q: Question; editing: boolean; set: 
       <div>
         <b>How to get it:</b>
         <ol className="mt-1 list-decimal space-y-0.5 pl-5">
-          {q.explanation_steps.map((s, i) => <li key={i}><Editable editing={editing} value={s} onChange={(v) => set("explanation_steps", q.explanation_steps.map((x, j) => (j === i ? v : x)))} /></li>)}
+          {q.explanation_steps.map((s, i) => <li key={i}><Editable editing={editing} value={stripStepNumber(s)} onChange={(v) => set("explanation_steps", q.explanation_steps.map((x, j) => (j === i ? v : x)))} /></li>)}
         </ol>
       </div>
       {q.explanation_figure && <Figure spec={q.explanation_figure} />}

@@ -5,6 +5,7 @@ import type { Explainer } from "@/lib/ai/schemas";
 import { Editable, setIn } from "./editable";
 import { PaperHeader } from "./paper-header";
 import { ConceptMap } from "./concept-map";
+import { stripStepNumber } from "@/lib/text";
 
 type Verified = { verified?: "ok" | "fixed" | "check" };
 
@@ -46,7 +47,7 @@ export function ExplainerView({ content, editing, onChange, title }: { content: 
               {w.steps.map((st, j) => (
                 <li key={j} className="flex gap-2">
                   <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary">{j + 1}</span>
-                  <div className="flex-1"><Editable editing={editing} value={st.text} onChange={(v) => set(["worked_examples", i, "steps", j, "text"], v)} />{st.figure && <div className="mt-2 max-w-sm"><Figure spec={st.figure} /></div>}</div>
+                  <div className="flex-1"><Editable editing={editing} value={stripStepNumber(st.text)} onChange={(v) => set(["worked_examples", i, "steps", j, "text"], v)} />{st.figure && <div className="mt-2 max-w-sm"><Figure spec={st.figure} /></div>}</div>
                 </li>
               ))}
             </ol>

@@ -51,7 +51,8 @@ export function findTopics(pages: string[]) {
   const topics: { title: string; page: number }[] = [];
   pages.forEach((p, i) => {
     for (const line of p.split("\n")) {
-      const m = /^\s*(\d{1,2}\.\d{1,2})\s+([A-Zऀ-ॿ][^\n]{2,70})$/.exec(line.trim());
+      // NCERT pages carry a "Reprint 2026-27" footer that pdf text extraction can glue onto a heading.
+      const m = /^\s*(\d{1,2}\.\d{1,2})\s+([A-Zऀ-ॿ][^\n]{2,70})$/.exec(line.trim().replace(/\s*Reprint\s*\d{4}\s*[-–]\s*\d{2,4}\s*$/i, ""));
       if (m && !/[,;]$/.test(m[2]) && !seen.has(m[1])) {
         seen.add(m[1]);
         topics.push({ title: `${m[1]} ${m[2].trim().replace(/[?.:]$/, (x) => (x === "?" ? "?" : ""))}`, page: i + 1 });

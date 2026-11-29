@@ -5,7 +5,9 @@ export const CLASS_GRADE = 6;
 export const APP_NAME = "EMMS";
 export const APP_FULL_NAME = "E Manav Mangal School";
 
-export const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
+/** Tried in order: when one is busy (503) or retired (404), the next is used. GEMINI_MODEL (comma list) overrides. */
+export const GEMINI_MODELS = (process.env.GEMINI_MODEL ?? "gemini-3.8-flash,gemini-3.5-flash,gemini-flash-latest").split(",").map((s) => s.trim()).filter(Boolean);
+export const GEMINI_MODEL = GEMINI_MODELS[0];
 export const GEMINI_EMBED_MODEL = process.env.GEMINI_EMBED_MODEL ?? "gemini-embedding-001";
 export const EMBED_DIMS = 768;
 

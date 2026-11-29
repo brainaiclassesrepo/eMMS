@@ -23,3 +23,4 @@ export function sanitizeFigures(o: HasFigures) {
     }
   }
 }
+
