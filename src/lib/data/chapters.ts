@@ -9,12 +9,12 @@ export async function getPickerChapters(): Promise<PickerChapter[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("chapters")
-    .select("id, subject_id, number, title, status, books!chapters_book_id_fkey!inner(title, class_id, kind, source_type), topics(title, sort_order)")
+    .select("id, subject_id, number, title, status, books!chapters_book_id_fkey!inner(title, class_id, kind, source_type, linked_chapter_id), topics(title, sort_order)")
     .eq("status", "ready")
     .eq("books.class_id", CLASS_ID)
     .order("number");
   return (data ?? [])
-    .filter((c) => c.subject_id)
+    .filter((c) => c.subject_id && !(c.books as unknown as { linked_chapter_id: string | null }).linked_chapter_id)
     .map((c) => {
       const b = c.books as unknown as { title: string; kind: string; source_type: string };
       return {
