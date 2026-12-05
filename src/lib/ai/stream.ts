@@ -8,7 +8,11 @@ export function streamJob(job: (emit: Emit) => Promise<unknown>) {
   const enc = new TextEncoder();
   const body = new ReadableStream({
     async start(controller) {
-      const emit: Emit = (e) => controller.enqueue(enc.encode(JSON.stringify(e) + "\n"));
+      let closed = false;
+      const emit: Emit = (e) => { if (!closed) controller.enqueue(enc.encode(JSON.stringify(e) + "\n")); };
+      // A blank line every 10s keeps proxies and the browser from dropping a quiet connection during long AI calls.
+      const ping = setInterval(() => { if (!closed) controller.enqueue(enc.encode("\n")); }, 10_000);
+      emit({}); // first byte right away, so the response starts streaming
       try {
         const result = await job(emit);
         emit({ result });
@@ -17,6 +21,8 @@ export function streamJob(job: (emit: Emit) => Promise<unknown>) {
         console.error(e);
         emit({ error: err.message });
       } finally {
+        clearInterval(ping);
+        closed = true;
         controller.close();
       }
     },
