@@ -1,6 +1,6 @@
 "use client";
-import { useMemo } from "react";
-import DOMPurify from "isomorphic-dompurify";
+import { useEffect, useMemo, useState } from "react";
+import DOMPurify from "dompurify";
 import type { Figure as FigureSpec } from "@/lib/ai/schemas";
 import { cn } from "@/lib/utils";
 
@@ -37,7 +37,10 @@ function renderFigure(f: FigureSpec) {
 }
 
 function SafeSvg({ svg }: { svg: string }) {
-  const clean = useMemo(() => DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true }, FORBID_TAGS: ["script", "foreignObject", "image", "use", "a", "style"], FORBID_ATTR: ["href", "xlink:href", "style"] }), [svg]);
+  // Sanitised again in the browser only (DOMPurify needs a DOM); the server already sanitised it when saving.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []); // eslint-disable-line react-hooks/set-state-in-effect
+  const clean = useMemo(() => !ready ? "" : DOMPurify.sanitize(svg, { USE_PROFILES: { svg: true }, FORBID_TAGS: ["script", "foreignObject", "image", "use", "a", "style"], FORBID_ATTR: ["href", "xlink:href", "style"] }), [svg, ready]);
   if (!clean.trim().startsWith("<svg")) return null;
   return <div className="[&_svg]:h-auto [&_svg]:w-full" dangerouslySetInnerHTML={{ __html: clean }} />;
 }
